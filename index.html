@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>مهامي — تطبيق ويب متكامل (PWA)</title>
+  <meta name="description" content="تطبيق إدارة مهام يومية متكامل يعمل كتطبيق قابل للتثبيت على الجوال ويدعم العمل دون اتصال بالإنترنت." />
+  <meta name="theme-color" content="#0d6efd" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مهامي" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3fa;
+      --text: #162032;
+      --muted: #5a687d;
+      --primary: #0d6efd;
+      --primary-dark: #0952c2;
+      --success: #168a4b;
+      --danger: #c92a2a;
+      --border: #dce4f0;
+      --shadow: 0 8px 24px rgba(22, 32, 50, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(13, 110, 253, 0.22);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: #fff3bf;
+      color: #664d03;
+      border-color: #ffe066;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-install {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-install[hidden] {
+      display: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .task-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .task-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: #fbfcfe;
+    }
+
+    .task-input:focus {
+      outline: 2px solid rgba(13, 110, 253, 0.25);
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: rgba(13, 110, 253, 0.12);
+      color: var(--primary-dark);
+      border-color: rgba(13, 110, 253, 0.3);
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(201, 42, 42, 0.25);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      background: rgba(201, 42, 42, 0.08);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .ios-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>مهامي</h1>
+        <p>تطبيق ويب متكامل وقابل للتثبيت (PWA)</p>
+      </div>
+      <div class="header-actions">
+        <span id="netStatus" class="status-pill">متصل</span>
+        <button id="installBtn" class="btn btn-install" type="button" hidden>تثبيت التطبيق</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-label="إضافة مهمة جديدة">
+      <form id="taskForm" class="task-form">
+        <input
+          id="taskInput"
+          class="task-input"
+          type="text"
+          placeholder="اكتب مهمة جديدة ثم اضغط إضافة..."
+          required
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="submit">إضافة</button>
+      </form>
+      <div id="iosHint" class="ios-hint" hidden>
+        لتثبيت التطبيق على آيفون (Safari): اضغط على زر <strong>المشاركة</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+      </div>
+    </section>
+
+    <section class="card" aria-label="قائمة المهام">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="تصفية المهام">
+          <button class="filter-btn active" data-filter="all" type="button">الكل</button>
+          <button class="filter-btn" data-filter="active" type="button">قيد التنفيذ</button>
+          <button class="filter-btn" data-filter="completed" type="button">المكتملة</button>
+        </div>
+        <div id="statsText" class="stats">0 مهام</div>
+      </div>
+
+      <ul id="taskList" class="task-list"></ul>
+      <div id="emptyState" class="empty-state" hidden>لا توجد مهام مطابقة حالياً. أضف مهمتك الأولى بالأعلى.</div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "mahami_pwa_tasks_v1";
+    let tasks = loadTasks();
+    let currentFilter = "all";
+    let deferredPrompt = null;
+
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const emptyState = document.getElementById("emptyState");
+    const statsText = document.getElementById("statsText");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const installBtn = document.getElementById("installBtn");
+    const iosHint = document.getElementById("iosHint");
+    const netStatus = document.getElementById("netStatus");
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn("Storage unavailable:", e);
+      }
+      return [
+        { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), title: "تجربة تثبيت التطبيق على شاشة الجوال", completed: false },
+        { id: String(Date.now() + 1), title: "اختبار العمل دون اتصال بالإنترنت", completed: true }
+      ];
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (e) {
+        console.warn("Could not save tasks:", e);
+      }
+    }
+
+    function renderTasks() {
+      const filtered = tasks.filter((t) => {
+        if (currentFilter === "active") return !t.completed;
+        if (currentFilter === "completed") return t.completed;
+        return true;
+      });
+
+      taskList.innerHTML = "";
+      emptyState.hidden = filtered.length > 0;
+
+      for (const task of filtered) {
+        const li = document.createElement("li");
+        li.className = "task-item" + (task.completed ? " completed" : "");
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "task-main";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", "تحديد المهمة كمكتملة");
+        checkbox.addEventListener("change", () => {
+          task.completed = checkbox.checked;
+          saveTasks();
+          renderTasks();
+        });
+
+        const span = document.createElement("span");
+        span.className = "task-title";
+        span.textContent = task.title;
+
+        mainDiv.append(checkbox, span);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => {
+          tasks = tasks.filter((item) => item.id !== task.id);
+          saveTasks();
+          renderTasks();
+        });
+
+        li.append(mainDiv, delBtn);
+        taskList.appendChild(li);
+      }
+
+      const remaining = tasks.filter((t) => !t.completed).length;
+      statsText.textContent = `متبقي ${remaining} من أصل ${tasks.length}`;
+    }
+
+    taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+        title,
+        completed: false
+      });
+      saveTasks();
+      taskInput.value = "";
+      taskInput.focus();
+      renderTasks();
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        renderTasks();
+      });
+    });
+
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      netStatus.textContent = online ? "متصل" : "بدون اتصال";
+      netStatus.classList.toggle("offline", !online);
+    }
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (isIos && !isStandalone) {
+      iosHint.hidden = false;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch((err) => {
+          console.error("Service Worker registration failed:", err);
+        });
+      });
+    }
+
+    updateNetworkStatus();
+    renderTasks();
+  </script>
+</body>
+</html>
